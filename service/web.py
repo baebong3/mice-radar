@@ -141,16 +141,24 @@ def auth_confirm(request: Request, token: str = ""):
 
 
 @app.post("/auth")
-def auth(token: str = Form(""), con=Depends(get_db)):
+def auth(bg: BackgroundTasks, token: str = Form(""), con=Depends(get_db)):
     now = config.now_kst()
     row = con.execute("select email from login_tokens where token_hash=? and expires_at>?",
                       (sha(token), now.isoformat())).fetchone()
     if not row:
         return go("/login", "expired")
     con.execute("delete from login_tokens where token_hash=?", (sha(token),))
-    con.execute("insert or ignore into users(email,unsub_token,created_at) values(?,?,?)",
-                (row["email"], secrets.token_urlsafe(24), now.isoformat()))
+    new = con.execute("insert or ignore into users(email,unsub_token,created_at) values(?,?,?)",
+                      (row["email"], secrets.token_urlsafe(24), now.isoformat())).rowcount
     uid = con.execute("select id from users where email=?", (row["email"],)).fetchone()[0]
+    if new and config.FIRST_TOPIC:
+        q, norm = norm_topic(config.FIRST_TOPIC)
+        con.execute("insert or ignore into topics(query,norm,created_at) values(?,?,?)", (q, norm, now.isoformat()))
+        topic = con.execute("select id, last_collected_at from topics where norm=?", (norm,)).fetchone()
+        con.execute("insert or ignore into subscriptions(user_id,topic_id,created_at) values(?,?,?)",
+                    (uid, topic["id"], now.isoformat()))
+        if not topic["last_collected_at"]:
+            bg.add_task(jobs.refresh_topic_by_id, topic["id"])
     sid = secrets.token_urlsafe(32)
     con.execute("insert into sessions(token_hash,user_id,csrf,expires_at) values(?,?,?,?)",
                 (sha(sid), uid, secrets.token_urlsafe(24), (now + timedelta(days=config.SESSION_DAYS)).isoformat()))

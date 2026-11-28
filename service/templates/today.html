@@ -20,7 +20,7 @@
   <h2>첫 주제를 골라 보십시오</h2>
   <p class="meta">누르면 바로 수집을 시작합니다. 무료로 {{ limit }}개까지 등록할 수 있습니다.</p>
   <div class="tiles">
-    {% for q in suggested %}
+    {% for q in suggested if q not in blocks|map(attribute="query") %}
     <form method="post" action="/topics"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="query" value="{{ q }}">
       <button class="tile"><img src="/cover.svg?q={{ q|urlencode }}" alt="" loading="lazy"><span>{{ q }}</span><i aria-hidden="true">+</i></button></form>
     {% endfor %}

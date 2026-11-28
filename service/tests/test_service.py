@@ -34,6 +34,7 @@ def fake_fetch(url):
 
 
 collector.fetch = fake_fetch  # 주제 등록 직후 백그라운드 수집도 가짜 RSS를 쓰게 한다
+config.FIRST_TOPIC = ""  # 기본 테스트는 빈 계정에서 시작한다
 
 
 def login(client, email):
@@ -202,6 +203,25 @@ class ServiceTest(unittest.TestCase):
         for path in ("/topics", "/settings", "/plans"):
             self.assertEqual(self.c.get(path).status_code, 200, path)
         self.assertEqual(TestClient(web.app).get("/").text.count('class="rank"'), 3)
+
+    def test_first_topic_on_signup(self):
+        config.FIRST_TOPIC = "환율"
+        try:
+            login(self.c, "new@example.com")
+            page = self.c.get("/app").text
+            self.assertIn("환율", page)
+            self.assertIn("새 기사", page)  # 가입 직후 바로 수집해 핵심 뉴스가 보인다
+            self.assertEqual(page.count('class="rank"'), 2)
+            login(self.c, "new@example.com")  # 다시 로그인해도 두 번 등록하지 않는다
+            con = connect()
+            self.assertEqual(con.execute("select count(*) from subscriptions").fetchone()[0], 1)
+            con.execute("delete from subscriptions")
+            con.commit()
+            con.close()
+            login(self.c, "new@example.com")  # 기존 가입자가 지운 주제는 되살리지 않는다
+            self.assertIn("첫 주제를 골라", self.c.get("/app").text)
+        finally:
+            config.FIRST_TOPIC = ""
 
     def test_account_delete(self):
         login(self.c, "a@example.com")
