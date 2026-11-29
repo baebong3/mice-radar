@@ -10,7 +10,7 @@ from email.utils import parsedate_to_datetime
 
 from . import config
 
-UA = "Mozilla/5.0 (compatible; issue-radar/1.0)"
+UA = "Mozilla/5.0 (compatible; gwansim-news/1.0)"
 
 
 def rss_url(query, when):

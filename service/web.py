@@ -1,4 +1,4 @@
-"""이슈레이더 웹 앱 (FastAPI)
+"""관심뉴스 웹 앱 (FastAPI)
 
   uvicorn service.web:app --reload
 """

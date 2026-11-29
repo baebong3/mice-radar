@@ -1,4 +1,4 @@
-# 저장소 루트에서 빌드한다: docker build -f service/Dockerfile -t issue-radar .
+# 저장소 루트에서 빌드한다: docker build -f service/Dockerfile -t gwansim-news .
 # SQLite 파일이 /data에 쌓이므로 /data에는 영구 디스크를 연결한다.
 FROM python:3.12-slim
 WORKDIR /app

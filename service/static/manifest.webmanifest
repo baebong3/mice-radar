@@ -1,6 +1,6 @@
 {
-  "name": "이슈레이더",
-  "short_name": "이슈레이더",
+  "name": "관심뉴스",
+  "short_name": "관심뉴스",
   "description": "주제를 등록하면 매일 핵심 뉴스 3개를 골라 요약해 드립니다.",
   "lang": "ko",
   "start_url": "/app",

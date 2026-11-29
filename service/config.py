@@ -1,4 +1,4 @@
-"""이슈레이더 서비스 설정 (환경변수로 덮어쓴다)"""
+"""관심뉴스 서비스 설정 (환경변수로 덮어쓴다)"""
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -8,7 +8,7 @@ OUTBOX = os.environ.get("RADAR_OUTBOX", os.path.join(HERE, "data", "outbox"))
 BASE_URL = os.environ.get("RADAR_BASE_URL", "http://localhost:8000").rstrip("/")
 # 개발 모드: 메일 서버 없이 로그인 링크를 화면에 바로 보여준다. 운영에서는 반드시 끈다.
 DEV = os.environ.get("RADAR_DEV", "0") == "1"
-SERVICE_NAME = "이슈레이더"
+SERVICE_NAME = "관심뉴스"
 KST = timezone(timedelta(hours=9))
 
 # 메일 (SMTP_HOST가 없으면 data/outbox 폴더에 .eml 파일로 남긴다)
@@ -16,7 +16,7 @@ SMTP_HOST = os.environ.get("SMTP_HOST", "")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
 SMTP_USER = os.environ.get("SMTP_USER", "")
 SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
-MAIL_FROM = os.environ.get("MAIL_FROM", "이슈레이더 <no-reply@localhost>")
+MAIL_FROM = os.environ.get("MAIL_FROM", "관심뉴스 <no-reply@localhost>")
 
 # 요약 (API 인증 정보가 없으면 주요 기사 제목 나열로 대신한다)
 SUMMARY_MODEL = os.environ.get("RADAR_SUMMARY_MODEL", "claude-opus-5-5")
